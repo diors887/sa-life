@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ff6b35">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>SA · 好好生活</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Microsoft YaHei',sans-serif;
+  background:#fef9f4;color:#4a3728;
+  display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+/* ===== Top bar ===== */
+.top-bar{
+  background:linear-gradient(135deg,#ff9a56,#ff6b35);
+  color:#fff;padding:16px 20px 12px;
+  flex-shrink:0;
+}
+.top-row{display:flex;align-items:center;justify-content:space-between}
+.app-title{font-size:18px;font-weight:700}
+.live-clock{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.live-clock .sec{font-size:16px;opacity:.7}
+.top-date{font-size:11px;opacity:.8;margin-top:2px}
+
+/* ===== Gaze bar ===== */
+.gaze-section{
+  background:#fff;margin:12px;border-radius:16px;
+  padding:16px;box-shadow:0 2px 10px rgba(0,0,0,.06);
+  flex-shrink:0;
+}
+.gaze-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.gaze-header .g-icon{font-size:28px}
+.gaze-header .g-label{font-size:15px;font-weight:700;color:#2e7d32}
+.gaze-header .g-count{
+  margin-left:auto;font-size:12px;color:#43a047;
+  background:#e8f5e9;padding:3px 12px;border-radius:10px;font-weight:600;
+}
+.gaze-body{display:flex;align-items:center;gap:14px}
+.gaze-timer{
+  flex:1;text-align:center;
+}
+.gaze-timer .countdown{
+  font-size:48px;font-weight:800;color:#388e3c;
+  font-variant-numeric:tabular-nums;line-height:1;
+}
+.gaze-timer .countdown.urgent{color:#e53935;animation:pulse 1s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.gaze-timer .g-sub{font-size:11px;color:#999;margin-top:4px}
+.gaze-btn{
+  width:72px;height:72px;border-radius:50%;border:none;
+  background:linear-gradient(135deg,#66bb6a,#43a047);
+  color:#fff;font-size:13px;font-weight:700;
+  cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 4px 14px rgba(67,160,71,.3);
+  transition:transform .15s;flex-shrink:0;
+}
+.gaze-btn:active{transform:scale(.92)}
+.gaze-btn .g-emoji{font-size:24px}
+
+/* ===== Tabs ===== */
+.tab-bar{
+  display:flex;margin:0 12px;gap:0;flex-shrink:0;
+  background:#fff;border-radius:12px;overflow:hidden;
+  box-shadow:0 1px 6px rgba(0,0,0,.06);
+}
+.tab-btn{
+  flex:1;padding:10px 0;border:none;background:none;
+  font-size:12px;font-weight:600;color:#999;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  transition:all .2s;
+}
+.tab-btn .t-icon{font-size:18px}
+.tab-btn.active{color:#ff6b35;background:#fff5eb}
+
+/* ===== Content ===== */
+.content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px}
+.panel{display:none}
+.panel.active{display:block}
+
+/* ===== Reminder cards ===== */
+.r-card{
+  background:#fff;border-radius:14px;padding:14px;
+  margin-bottom:10px;box-shadow:0 1px 8px rgba(0,0,0,.05);
+}
+.r-top{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.r-top .r-icon{font-size:22px}
+.r-top .r-name{font-size:14px;font-weight:700;flex:1}
+.r-top .r-badge{
+  font-size:11px;font-weight:700;color:#fff;
+  background:#3590e0;padding:2px 8px;border-radius:8px;
+}
+.r-schedule{font-size:11px;color:#aaa;margin-bottom:10px}
+.r-dots{display:flex;gap:6px;flex-wrap:wrap}
+.r-dot-wrap{display:flex;flex-direction:column;align-items:center;gap:2px}
+.r-dot{
+  width:38px;height:38px;border-radius:50%;border:2.5px solid #ddd;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#bbb;cursor:pointer;transition:all .15s;
+  background:#fff;
+}
+.r-dot:active{transform:scale(.9)}
+.r-dot.done{
+  background:linear-gradient(135deg,#56c2ff,#3590e0);
+  border-color:#3590e0;color:#fff;
+}
+.r-dot-label{font-size:9px;color:#bbb}
+
+/* ===== History ===== */
+.h-date-bar{
+  display:flex;gap:8px;align-items:center;margin-bottom:14px;
+  position:sticky;top:0;background:#fef9f4;padding:4px 0;z-index:10;
+}
+.h-date-bar input[type="date"]{
+  flex:1;padding:8px 12px;border:2px solid #ffe5cc;
+  border-radius:10px;font-size:14px;outline:none;font-family:inherit;
+}
+.h-nav-btn{
+  width:36px;height:36px;border-radius:50%;border:2px solid #ffe5cc;
+  background:#fff;font-size:16px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.h-nav-btn:active{background:#fff5eb}
+.h-section{margin-bottom:14px}
+.h-section h3{font-size:13px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.h-item{
+  padding:6px 10px;background:#fff;border-radius:8px;
+  margin-bottom:3px;font-size:12px;line-height:1.5;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+
+/* ===== Alert overlay ===== */
+.alert-overlay{
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,.5);z-index:9999;
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+}
+.alert-overlay.show{display:flex}
+.alert-box{
+  background:#fff;border-radius:24px;padding:36px 28px;
+  text-align:center;width:100%;max-width:320px;
+  animation:pop .25s ease;
+}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.alert-box .a-icon{font-size:60px;margin-bottom:10px}
+.alert-box .a-title{font-size:20px;font-weight:800;color:#d35400;margin-bottom:6px}
+.alert-box .a-body{font-size:14px;color:#999;margin-bottom:22px;line-height:1.5}
+.alert-box .a-btn{
+  display:inline-block;padding:12px 44px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,#ff9a56,#ff6b35);color:#fff;
+  font-size:16px;font-weight:700;cursor:pointer;
+}
+.alert-box .a-btn:active{opacity:.85}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);
+  background:rgba(0,0,0,.8);color:#fff;padding:10px 22px;
+  border-radius:20px;font-size:13px;font-weight:600;z-index:10000;
+  transition:transform .3s ease;white-space:nowrap;
+  display:flex;align-items:center;gap:6px;
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="top-bar">
+  <div class="top-row">
+    <div>
+      <div class="app-title">SA · 好好生活</div>
+      <div class="top-date" id="topDate"></div>
+    </div>
+    <div class="live-clock" id="liveClock"></div>
+  </div>
+</div>
+
+<!-- Gaze section -->
+<div class="gaze-section">
+  <div class="gaze-header">
+    <span class="g-icon">🌿</span>
+    <span class="g-label">远眺休息</span>
+    <span class="g-count" id="gazeCount">今日 0 次</span>
+  </div>
+  <div class="gaze-body">
+    <div class="gaze-timer">
+      <div class="countdown" id="gazeCD">20:00</div>
+      <div class="g-sub" id="gazeSub">下次远眺倒计时</div>
+    </div>
+    <button class="gaze-btn" onclick="gazeCheckIn()">
+      <span class="g-emoji">👀</span>
+      打卡
+    </button>
+  </div>
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('remind')" id="tab-remind">
+    <span class="t-icon">⏰</span>提醒打卡
+  </button>
+  <button class="tab-btn" onclick="switchTab('history')" id="tab-history">
+    <span class="t-icon">📚</span>历史记录
+  </button>
+</div>
+
+<!-- Content -->
+<div class="content">
+  <div class="panel active" id="panel-remind">
+    <div id="reminderList"></div>
+  </div>
+  <div class="panel" id="panel-history">
+    <div class="h-date-bar">
+      <button class="h-nav-btn" onclick="histPrev()">‹</button>
+      <input type="date" id="histDate" onchange="loadHistory()">
+      <button class="h-nav-btn" onclick="histNext()">›</button>
+    </div>
+    <div id="histContent"></div>
+  </div>
+</div>
+
+<!-- Alert -->
+<div class="alert-overlay" id="alertOverlay">
+  <div class="alert-box">
+    <div class="a-icon" id="aIcon">🔔</div>
+    <div class="a-title" id="aTitle"></div>
+    <div class="a-body" id="aBody"></div>
+    <button class="a-btn" onclick="dismissAlert()">知道了</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"><span id="toastText"></span></div>
+
+<script>
+// ===== Audio =====
+let _audioCtx;
+function getAudioCtx() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return _audioCtx;
+}
+function playSound() {
+  try {
+    const ctx = getAudioCtx();
+    if (ctx.state === 'suspended') ctx.resume();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime;
+    o.frequency.setValueAtTime(880, t);
+    o.frequency.setValueAtTime(1100, t+.12);
+    o.frequency.setValueAtTime(880, t+.24);
+    g.gain.setValueAtTime(.18, t);
+    g.gain.exponentialRampToValueAtTime(.01, t+.45);
+    o.start(t); o.stop(t+.45);
+  } catch(e){}
+}
+
+// ===== Data =====
+const REMINDERS = [
+  { id:'water', icon:'💧', name:'喝水', times:['09:30','10:30','11:30','14:30','16:00','17:30','19:30','20:30','21:30'], schedule:'上午3次 / 下午3次 / 晚上3次' },
+  { id:'eyedrops', icon:'👁️', name:'滴眼药水', times:['11:00','16:00','21:00'], schedule:'上午11点 / 下午4点 / 晚上9点' },
+  { id:'lutein', icon:'💊', name:'吃叶黄素', times:['11:30'], schedule:'每天 11:30' },
+  { id:'bathroom', icon:'🚻', name:'上厕所', times:['1','2','3'], schedule:'每天至少3次' },
+  { id:'eyeexercise', icon:'👀', name:'眼保健操', times:['16:30'], schedule:'每天下午 4:30' },
+];
+
+// ===== Utils =====
+function getToday(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function getNow(){const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+function getFullNow(){const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`}
+function sKey(p,date){return `sa_${p}_${date||getToday()}`}
+function load(k,fb){try{return JSON.parse(localStorage.getItem(k))||fb}catch{return fb}}
+function save(k,d){localStorage.setItem(k,JSON.stringify(d))}
+
+// ===== Clock =====
+function updateClock(){
+  const d=new Date();
+  const h=String(d.getHours()).padStart(2,'0');
+  const m=String(d.getMinutes()).padStart(2,'0');
+  const s=String(d.getSeconds()).padStart(2,'0');
+  document.getElementById('liveClock').innerHTML=`${h}:${m}<span class="sec">:${s}</span>`;
+}
+function updateDate(){
+  const d=new Date();
+  const w=['日','一','二','三','四','五','六'];
+  document.getElementById('topDate').textContent=
+    `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} 周${w[d.getDay()]}`;
+}
+
+// ===== Tabs =====
+function switchTab(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='history'){document.getElementById('histDate').value=getToday();loadHistory()}
+}
+
+// ===== Reminders =====
+function getRD(){return load(sKey('rem'),{})}
+function saveRD(d){save(sKey('rem'),d)}
+
+function renderReminders(){
+  const data=getRD();
+  document.getElementById('reminderList').innerHTML=REMINDERS.map(r=>{
+    const rd=data[r.id]||{};
+    const dots=r.times.map((t,i)=>{
+      const isTimed=t.includes(':');
+      const key=isTimed?t:String(i);
+      const done=rd[key]||false;
+      const dt=typeof done==='string'?done:'';
+      const label=isTimed?t:`第${t}次`;
+      return `
+        <div class="r-dot-wrap">
+          <div class="r-dot ${done?'done':''}" onclick="toggleR('${r.id}','${key}')">
+            ${done?'✓':(isTimed?t.split(':')[0]:t)}
+          </div>
+          <div class="r-dot-label">${label}${dt?' '+dt:''}</div>
+        </div>`;
+    }).join('');
+    const dc=r.times.filter((t,i)=>rd[t]||rd[String(i)]).length;
+    return `
+      <div class="r-card">
+        <div class="r-top">
+          <span class="r-icon">${r.icon}</span>
+          <span class="r-name">${r.name}</span>
+          <span class="r-badge">${dc}/${r.times.length}</span>
+        </div>
+        <div class="r-schedule">${r.schedule}</div>
+        <div class="r-dots">${dots}</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleR(rid,key){
+  const d=getRD();
+  if(!d[rid])d[rid]={};
+  d[rid][key]=d[rid][key]?false:getNow();
+  saveRD(d);
+  renderReminders();
+}
+
+// ===== Reminder Notifications =====
+const notified=new Set();
+function checkReminders(){
+  const now=getNow(),data=getRD();
+  for(const r of REMINDERS){
+    for(const t of r.times){
+      if(!t.includes(':'))continue;
+      const nk=getToday()+'_'+r.id+'_'+t;
+      if(t===now&&!notified.has(nk)){
+        if(!(data[r.id]||{})[t]){
+          notified.add(nk);
+          showAlert(r.icon,`该${r.name}啦！`,`当前时间 ${t}，记得${r.name}哦`);
+        }
+      }
+    }
+  }
+}
+
+// ===== Gaze Timer =====
+const GAZE_INTERVAL=20*60;
+let gazeSec=GAZE_INTERVAL;
+
+function getGaze(){return load(sKey('gaze'),{count:0,times:[]})}
+function saveGaze(d){save(sKey('gaze'),d)}
+
+function updateGaze(){
+  const g=getGaze();
+  document.getElementById('gazeCount').textContent=`今日 ${g.count} 次`;
+  const m=Math.floor(gazeSec/60),s=gazeSec%60;
+  const cd=document.getElementById('gazeCD');
+  cd.textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  const sub=document.getElementById('gazeSub');
+  if(gazeSec<=0){
+    cd.classList.add('urgent');
+    sub.textContent='⏰ 该远眺啦！看看远处';
+    sub.style.color='#e53935';
+  }else{
+    cd.classList.remove('urgent');
+    sub.textContent='下次远眺倒计时';
+    sub.style.color='#999';
+  }
+}
+
+function gazeCheckIn(){
+  const g=getGaze();
+  g.count++;g.times.push(getFullNow());
+  saveGaze(g);
+  gazeSec=GAZE_INTERVAL;
+  updateGaze();
+  showToast(`🌿 远眺打卡！今日第 ${g.count} 次`);
+}
+
+function gazeTick(){
+  if(gazeSec>0)gazeSec--;
+  updateGaze();
+  if(gazeSec===0){
+    showAlert('🌿','该远眺啦！','已经20分钟了，看看远处休息一下眼睛');
+  }
+}
+
+// ===== Alert =====
+function showAlert(icon,title,body){
+  playSound();
+  document.getElementById('aIcon').textContent=icon;
+  document.getElementById('aTitle').textContent=title;
+  document.getElementById('aBody').textContent=body;
+  document.getElementById('alertOverlay').classList.add('show');
+}
+function dismissAlert(){
+  document.getElementById('alertOverlay').classList.remove('show');
+}
+
+// ===== Toast =====
+function showToast(text){
+  document.getElementById('toastText').textContent=text;
+  const t=document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ===== History =====
+function histPrev(){
+  const inp=document.getElementById('histDate');
+  const d=new Date(inp.value);d.setDate(d.getDate()-1);
+  inp.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  loadHistory();
+}
+function histNext(){
+  const inp=document.getElementById('histDate');
+  const d=new Date(inp.value);d.setDate(d.getDate()+1);
+  inp.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  loadHistory();
+}
+function loadHistory(){
+  const date=document.getElementById('histDate').value;
+  if(!date)return;
+  let html='';
+
+  const rem=load(sKey('rem',date),{});
+  html+='<div class="h-section"><h3>⏰ 提醒打卡</h3>';
+  let any=false;
+  for(const r of REMINDERS){
+    const rd=rem[r.id]||{};
+    const dc=r.times.filter((t,i)=>rd[t]||rd[String(i)]).length;
+    if(dc)any=true;
+    html+=`<div class="h-item">${r.icon} ${r.name}：${dc}/${r.times.length} `;
+    r.times.forEach((t,i)=>{
+      const isT=t.includes(':'),key=isT?t:String(i),done=rd[key];
+      html+=`<span style="margin-left:3px;${done?'color:#43a047':'color:#ddd'}">${isT?t:'第'+t+'次'}${done&&typeof done==='string'?'('+done+')':''} </span>`;
+    });
+    html+='</div>';
+  }
+  if(!any)html+='<div class="h-item" style="color:#ccc">无打卡记录</div>';
+  html+='</div>';
+
+  const gz=load(sKey('gaze',date),{count:0,times:[]});
+  html+='<div class="h-section"><h3>🌿 远眺</h3>';
+  if(gz.count>0){
+    html+=`<div class="h-item">共 <strong>${gz.count}</strong> 次：${gz.times.map(t=>'<span style="margin-right:6px">'+t+'</span>').join('')}</div>`;
+  }else{
+    html+='<div class="h-item" style="color:#ccc">无远眺记录</div>';
+  }
+  html+='</div>';
+
+  document.getElementById('histContent').innerHTML=html;
+}
+
+// ===== Init =====
+updateClock();
+updateDate();
+renderReminders();
+updateGaze();
+setInterval(updateClock,1000);
+setInterval(gazeTick,1000);
+setInterval(checkReminders,30000);
+
+// Register service worker
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
